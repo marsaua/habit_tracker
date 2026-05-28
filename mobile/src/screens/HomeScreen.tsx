@@ -52,7 +52,11 @@ export function HomeScreen() {
       const currentVal = todayCompletions[habitId] ?? 0;
       const newVal = currentVal >= 1 ? 0 : 1;
       upsertCompletion(habitId, todayStr, newVal);
-      await logCompletion(token!, { habit_id: habitId, date: todayStr, value: newVal });
+      try {
+        await logCompletion(token!, { habit_id: habitId, date: todayStr, value: newVal });
+      } catch {
+        upsertCompletion(habitId, todayStr, currentVal); // rollback optimistic update
+      }
     } else {
       setActiveHabit(habit);
     }
@@ -60,8 +64,13 @@ export function HomeScreen() {
 
   async function handleQuantifiedLog(value: number) {
     if (!activeHabit || !token) return;
+    const prevValue = todayCompletions[activeHabit.id] ?? 0;
     upsertCompletion(activeHabit.id, todayStr, value);
-    await logCompletion(token, { habit_id: activeHabit.id, date: todayStr, value });
+    try {
+      await logCompletion(token!, { habit_id: activeHabit.id, date: todayStr, value });
+    } catch {
+      upsertCompletion(activeHabit.id, todayStr, prevValue); // rollback
+    }
   }
 
   return (
