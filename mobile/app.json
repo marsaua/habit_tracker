@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "HabitTracker",
+    "slug": "habit-tracker",
+    "version": "1.0.0",
+    "extra": {
+      "apiBaseUrl": "https://your-n8n-instance.com/webhook"
+    },
+    "plugins": [
+      ["expo-notifications", { "icon": "./assets/icon.png" }]
+    ]
+  }
+}
