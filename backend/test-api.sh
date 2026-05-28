@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # backend/test-api.sh
 # Usage: BASE_URL=https://your-n8n.com/webhook bash test-api.sh
 
@@ -8,8 +9,8 @@ echo "=== Register ==="
 RES=$(curl -s -X POST "$BASE_URL/auth/register" \
   -H "Content-Type: application/json" \
   -d '{"email":"test@example.com","password":"testpass123"}')
-echo $RES
-TOKEN=$(echo $RES | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+echo "$RES"
+TOKEN=$(echo "$RES" | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
 
 echo ""
 echo "=== Login ==="
@@ -23,8 +24,8 @@ HABIT=$(curl -s -X POST "$BASE_URL/habits" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $TOKEN" \
   -d '{"name":"Meditate","type":"binary","color":"#FF6584","ring_order":1}')
-echo $HABIT
-HABIT_ID=$(echo $HABIT | python3 -c "import sys,json; print(json.load(sys.stdin)['id'])")
+echo "$HABIT"
+HABIT_ID=$(echo "$HABIT" | python3 -c "import sys,json; print(json.load(sys.stdin)['id'])")
 
 echo ""
 echo "=== Get Habits ==="
@@ -41,3 +42,5 @@ echo ""
 echo "=== Get History ==="
 curl -s "$BASE_URL/history?start=$(date +%Y-%m-01)&end=$(date +%Y-%m-%d)" \
   -H "Authorization: Bearer $TOKEN"
+
+echo ""

@@ -9,28 +9,29 @@ CREATE TABLE users (
   push_token            TEXT,
   notifications_enabled BOOLEAN     DEFAULT true,
   notification_time     TIME        DEFAULT '09:00',
-  created_at            TIMESTAMP   DEFAULT now()
+  created_at            TIMESTAMPTZ DEFAULT now()
 );
 
 CREATE TABLE habits (
   id          UUID    PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id     UUID    REFERENCES users(id) ON DELETE CASCADE,
+  user_id     UUID    NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   name        TEXT    NOT NULL,
   type        TEXT    NOT NULL CHECK (type IN ('binary', 'quantified')),
   unit        TEXT,
-  goal        FLOAT,
-  color       TEXT    NOT NULL DEFAULT '#6C63FF',
+  goal        NUMERIC(10,2),
+  color       TEXT    NOT NULL DEFAULT '#6C63FF' CHECK (color ~ '^#[0-9A-Fa-f]{6}$'),
   ring_order  INT     NOT NULL DEFAULT 1,
-  created_at  TIMESTAMP DEFAULT now()
+  created_at  TIMESTAMPTZ DEFAULT now()
 );
 
 CREATE TABLE completions (
   id         UUID   PRIMARY KEY DEFAULT gen_random_uuid(),
-  habit_id   UUID   REFERENCES habits(id) ON DELETE CASCADE,
-  user_id    UUID   REFERENCES users(id) ON DELETE CASCADE,
+  habit_id   UUID   NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+  -- denormalized from habits.user_id for efficient user-scoped queries
+  user_id    UUID   NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   date       DATE   NOT NULL,
   value      FLOAT  NOT NULL,
-  created_at TIMESTAMP DEFAULT now(),
+  created_at TIMESTAMPTZ DEFAULT now(),
   UNIQUE (habit_id, date)
 );
 
