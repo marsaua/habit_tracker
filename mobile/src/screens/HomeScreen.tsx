@@ -2,7 +2,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, ScrollView, StyleSheet,
-  ActivityIndicator
+  ActivityIndicator, Alert
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppStore } from '../store/useAppStore';
@@ -38,6 +38,8 @@ export function HomeScreen() {
       ]);
       setHabits(fetchedHabits);
       setCompletions(fetchedCompletions);
+    } catch (e: any) {
+      Alert.alert('Failed to load', e.message);
     } finally {
       setLoading(false);
     }
