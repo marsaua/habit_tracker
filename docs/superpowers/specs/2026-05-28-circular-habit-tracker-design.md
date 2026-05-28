@@ -3,7 +3,7 @@ Date: 2026-05-28
 
 ## Overview
 
-A mobile app (iOS + Android) for daily habit tracking with a circular ring visualization. Each habit is represented as a concentric arc ring at a unique radius. All rings compose into one unified circle. Habits can be binary (done/not done) or quantified (numeric goal with selectable unit). Users tap a ring to log it.
+A mobile app (iOS + Android) for daily habit tracking with a circular ring visualization. Each habit is represented as a concentric arc ring at a unique radius. All rings compose into one unified circle. Each ring is divided into equal segments — one per day in the current month (e.g. 31 segments for May). Filled segments = completed days. Habits can be binary (done/not done) or quantified (numeric goal with selectable unit). Users tap today's segment on a ring to log it.
 
 ---
 
@@ -90,7 +90,7 @@ completions
 
 ## Circular Visualization
 
-Rendered with `react-native-svg` as a stack of concentric arcs, all centered on the same point.
+Rendered with `react-native-svg` as a stack of concentric rings, all centered on the same point. Each ring displays the **full current month** — divided into N equal arc segments where N = number of days in the month (28–31).
 
 **Ring geometry:**
 - Base radius: 60px (innermost habit)
@@ -98,23 +98,30 @@ Rendered with `react-native-svg` as a stack of concentric arcs, all centered on 
 - Arc stroke width: 18px
 - Gap between rings: 10px (step − stroke = breathing room)
 
-**Arc rendering:**
-- Each habit = one filled arc + one faded background track arc
-- Sweep angle = `(value / goal) × 360°` for quantified; `360°` if done for binary
-- Drawn clockwise from 12 o'clock (top)
-- Color from habit's `color` field; track = same color at 20% opacity
+**Segment geometry:**
+- Full circle (360°) divided equally by days in month: `segmentAngle = 360° / daysInMonth`
+- Small inter-segment gap: 1.5° subtracted from each segment's sweep for visual separation
+- Segments drawn clockwise from 12 o'clock; day 1 = top, day N = just before top again
+
+**Segment rendering per day:**
+- Past day, completed: filled with habit color at full opacity
+- Past day, not completed: faded track color (20% opacity)
+- Today: filled or unfilled + slightly brighter outline to indicate it's the active day
+- Future day: very faint (8% opacity) — shows the shape of the remaining month
+- For quantified habits: fill opacity scales with `value / goal` (e.g. 50% goal = 50% opacity fill), not binary on/off
 
 **Interaction:**
-- Tap detection uses SVG hit areas sized to the ring stroke + padding
-- Binary: tap toggles complete/incomplete instantly
-- Quantified: tap opens a bottom sheet with a numeric input pre-filled with current value, unit label shown, confirm button
-- Re-animated with `react-native-reanimated` spring from current sweep angle to new angle
+- Only today's segment is tappable (no retroactive logging in v1)
+- Tap identifies the correct ring by hit-testing the arc stroke area
+- Binary habit: tap toggles today's segment complete/incomplete instantly
+- Quantified habit: tap opens a bottom sheet with a numeric input pre-filled with current value and unit label; confirm fills today's segment proportionally
+- Segment fill animates with `react-native-reanimated` on completion
 
 **Visual states:**
-- Not started: track only (faded)
-- In progress: partial arc fill
-- Complete: full 360° arc, subtle drop shadow
-- All habits complete: brief celebratory pulse animation on outermost ring
+- Month just started: ring is mostly faint future segments, day 1 filled or empty
+- Mid-month: a mix of filled/unfilled past segments + today + faint future arc
+- End of month: nearly full ring of filled/unfilled history
+- All habits complete for today: brief celebratory pulse animation on outermost ring
 
 ---
 
@@ -134,16 +141,18 @@ Stack Navigator
 ```
 
 ### Home Screen
-- Full-screen centered circle visualization
-- Date label at top: "Today, May 28"
-- Habit legend below circle: color dot + name + completion status/value per habit
+- Full-screen centered circle visualization showing the **current month**
+- Month label at top: "May 2026" with today's date highlighted (e.g. "· 28 ·")
+- Habit legend below circle: color dot + name + today's completion status/value per habit
 - FAB (+) navigates to Add Habit
+- Loads the current month's completions on mount via `GET /history?start=&end=`
 
 ### History Screen
-- Monthly calendar grid
-- Each day cell: mini circle (rings filled proportionally to that day's completions)
-- Tap a day: expands to full completion detail for that day
-- Swipe left/right to navigate months
+- Shows **past months** as full circle views (same visualization as Home but read-only)
+- Swipe left/right to navigate between months
+- Month label updates as user swipes
+- Tapping a segment in a past month shows a tooltip with that day's completion detail
+- No logging allowed from History — read-only
 
 ### Habits Screen
 - List of habits: color swatch, name, type badge, unit/goal
