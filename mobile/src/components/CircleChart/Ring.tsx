@@ -1,7 +1,8 @@
 import React from 'react';
-import { G } from 'react-native-svg';
+import { G, Path } from 'react-native-svg';
 import { Segment } from './Segment';
 import { daysInMonth, startAngleForDay, segmentAngle } from '../../utils/dateUtils';
+import { arcPath } from '../../utils/circleUtils';
 
 const GAP_DEGREES = 1.5;
 const STROKE_WIDTH = 18;
@@ -18,10 +19,11 @@ interface RingProps {
   year: number;
   month: number;
   onTodayPress: () => void;
+  todayDate?: Date; // provided by CircleChart so all rings share the same "now"
 }
 
-export function Ring({ cx, cy, r, color, habitType, goal, completions, year, month, onTodayPress }: RingProps) {
-  const now = new Date();
+export function Ring({ cx, cy, r, color, habitType, goal, completions, year, month, onTodayPress, todayDate }: RingProps) {
+  const now = todayDate ?? new Date();
   const todayYear = now.getFullYear();
   const todayMonth = now.getMonth();
   const todayDay = now.getDate();
@@ -52,18 +54,28 @@ export function Ring({ cx, cy, r, color, habitType, goal, completions, year, mon
         }
 
         return (
-          <Segment
-            key={day}
-            cx={cx}
-            cy={cy}
-            r={r}
-            startAngle={startAngle}
-            endAngle={endAngle}
-            color={color}
-            opacity={opacity}
-            strokeWidth={isToday ? STROKE_WIDTH + TODAY_EXTRA_WIDTH : STROKE_WIDTH}
-            onPress={isToday ? onTodayPress : undefined}
-          />
+          <G key={day}>
+            <Segment
+              cx={cx}
+              cy={cy}
+              r={r}
+              startAngle={startAngle}
+              endAngle={endAngle}
+              color={color}
+              opacity={opacity}
+              strokeWidth={isToday ? STROKE_WIDTH + TODAY_EXTRA_WIDTH : STROKE_WIDTH}
+              onPress={isToday ? onTodayPress : undefined}
+            />
+            {isToday && (
+              <Path
+                d={arcPath(cx, cy, r, startAngle, endAngle)}
+                stroke="transparent"
+                strokeWidth={STROKE_WIDTH + 20}
+                fill="none"
+                onPress={onTodayPress}
+              />
+            )}
+          </G>
         );
       })}
     </G>

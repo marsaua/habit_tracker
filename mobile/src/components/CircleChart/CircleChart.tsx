@@ -16,6 +16,7 @@ interface CircleChartProps {
 }
 
 export function CircleChart({ habits, completions, year, month, onHabitTodayPress }: CircleChartProps) {
+  const today = React.useMemo(() => new Date(), []);  // stable reference per mount
   const sorted = [...habits].sort((a, b) => a.ring_order - b.ring_order);
   const maxRadius = BASE_RADIUS + RADIUS_STEP * Math.max(sorted.length - 1, 0) + 30;
   const size = maxRadius * 2 + 40;
@@ -38,6 +39,7 @@ export function CircleChart({ habits, completions, year, month, onHabitTodayPres
             year={year}
             month={month}
             onTodayPress={() => onHabitTodayPress(habit.id)}
+            todayDate={today}
           />
         ))}
       </Svg>
