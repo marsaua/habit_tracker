@@ -29,7 +29,10 @@ export const useAppStore = create<AppState>((set) => ({
   viewMonth: now.getMonth(),
 
   setAuth: (token, userId) => set({ token, userId }),
-  clearAuth: () => set({ token: null, userId: null, habits: [], completions: {} }),
+  clearAuth: () => {
+    const n = new Date();
+    set({ token: null, userId: null, habits: [], completions: {}, viewYear: n.getFullYear(), viewMonth: n.getMonth() });
+  },
   setHabits: (habits) => set({ habits }),
   setCompletions: (completions) => set({ completions }),
   upsertCompletion: (habitId, date, value) =>

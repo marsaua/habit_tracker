@@ -3,6 +3,7 @@ import { apiFetch } from './client';
 import { Completion, CompletionMap } from '../types';
 
 export interface LogPayload {
+  // snake_case to match n8n webhook schema
   habit_id: string;
   date: string;
   value: number;

@@ -11,8 +11,21 @@ import { HistoryScreen } from '../screens/HistoryScreen';
 import { HabitsScreen } from '../screens/HabitsScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 
-const Stack = createNativeStackNavigator();
-const Tab = createBottomTabNavigator();
+type RootStackParamList = {
+  Login: undefined;
+  Register: undefined;
+  Main: undefined;
+};
+
+type TabParamList = {
+  Home: undefined;
+  History: undefined;
+  Habits: undefined;
+  Settings: undefined;
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator<TabParamList>();
 
 function MainTabs() {
   return (
