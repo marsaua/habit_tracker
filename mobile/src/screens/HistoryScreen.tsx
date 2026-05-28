@@ -1,7 +1,7 @@
 // mobile/src/screens/HistoryScreen.tsx
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, ActivityIndicator, TouchableOpacity
+  View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, Alert
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppStore } from '../store/useAppStore';
@@ -30,6 +30,8 @@ export function HistoryScreen() {
     try {
       const map = await getMonthCompletions(token, y, m);
       setCompletions(map);
+    } catch (e: any) {
+      Alert.alert('Failed to load history', e.message);
     } finally {
       setLoading(false);
     }
@@ -43,13 +45,16 @@ export function HistoryScreen() {
   }
 
   function nextMonth() {
-    const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
-    if (isCurrentMonth) return;
+    const realNow = new Date(); // fresh date at call time to avoid stale midnight bug
+    if (year === realNow.getFullYear() && month === realNow.getMonth()) return;
     if (month === 11) { setMonth(0); setYear(y => y + 1); }
     else setMonth(m => m + 1);
   }
 
-  const isCurrent = year === now.getFullYear() && month === now.getMonth();
+  const isCurrent = (() => {
+    const realNow = new Date();
+    return year === realNow.getFullYear() && month === realNow.getMonth();
+  })();
 
   return (
     <View style={[s.container, { paddingTop: insets.top }]}>
